@@ -8,11 +8,54 @@
     "url": "https://tonsamith.com"
   },
   "license": "GPL-3.0-only",
+  "main": "electron/main.cjs",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "lint": "echo \"Linting is not configured yet\" && exit 0",
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "build": "vite build",
+    "start": "electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
     "test": "node --test"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^34.0.0",
+    "electron-builder": "^26.0.12",
+    "vite": "^6.1.0",
+    "wait-on": "^8.0.2",
+    "cross-env": "^7.0.3"
+  },
+  "build": {
+    "appId": "com.tonsamith.honggua",
+    "productName": "Honggua Downloader",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
   }
 }

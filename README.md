@@ -53,13 +53,16 @@ The online edition is planned as a separate deployment profile. Because browsers
 
 ## Development status
 
-**v0.0.1 — Foundation**
+**v0.0.1 — Desktop shell in progress**
 
-- Project identity and roadmap
-- Initial architecture and contribution documentation
-- Licensing and upstream attribution baseline
+- Electron + Vite + React desktop foundation
+- Responsive navigation for Overview, Discover, Downloads, Library, and Settings
+- English / Khmer interface toggle
+- Local preference persistence for language, theme, download-folder text, and concurrency preference
+- Secure Electron defaults: context isolation enabled, Node integration disabled, sandboxed renderer, and minimal preload bridge
+- Windows and macOS packaging targets configured with electron-builder
 
-Downloader source integration, source compatibility testing, and platform packaging are subsequent milestones.
+The Discover, Downloads, and Library screens are intentionally marked as not connected until reviewed provider adapters and the download engine are implemented. No real drama catalog or media download is claimed in this milestone.
 
 ## Legal and source-use notice
 
