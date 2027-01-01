@@ -13,7 +13,8 @@ function validateSeriesId(value) {
   if (!/^\d{1,30}$/.test(id)) throw new Error('Enter a valid numeric Hongguo series ID.');
   return id;
 }
-async function fetchPage(url) {
+async function fetchPage(url, redirects = 0) {
+  if (redirects > 4) throw new Error('The source redirected too many times.');
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'hongguoduanju.com' || parsed.username || parsed.password) {
     throw new Error('Only the official Hongguo HTTPS website is supported.');
@@ -30,7 +31,7 @@ async function fetchPage(url) {
     if (target.protocol !== 'https:' || target.hostname !== 'hongguoduanju.com') {
       throw new Error('The source redirected outside the official Hongguo website.');
     }
-    return fetchPage(target.href);
+    return fetchPage(target.href, redirects + 1);
   }
   if (!response.ok) throw new Error('Hongguo website returned HTTP ' + response.status + '.');
   const length = Number(response.headers.get('content-length') || 0);
