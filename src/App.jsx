@@ -32,6 +32,20 @@ export default function App() {
   const [prefs, setPrefs] = useState(loadPrefs);
   const [page, setPage] = useState('home');
   const [query, setQuery] = useState('');
+  const [seriesId, setSeriesId] = useState('');
+  const [episodeResult, setEpisodeResult] = useState(null);
+  const [lookupError, setLookupError] = useState('');
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const lookupEpisodes = async () => {
+    setLookupBusy(true); setLookupError(''); setEpisodeResult(null);
+    try {
+      if (!window.honggua?.fetchPublicEpisodes) throw new Error('Public source lookup is available in the desktop app.');
+      const result = await window.honggua.fetchPublicEpisodes(seriesId);
+      if (!result?.ok) throw new Error(result?.error || 'Unable to load public episode metadata.');
+      setEpisodeResult(result.data);
+    } catch (error) { setLookupError(error.message || 'Source lookup failed.'); }
+    finally { setLookupBusy(false); }
+  };
   const t = copy[prefs.language] || copy.en;
   const nav = t.nav;
   const title = nav.find(([key]) => key === page)?.[1] || t.welcome;
@@ -54,7 +68,7 @@ export default function App() {
         <div className="quick-grid"><Quick icon="⌕" title={t.browse} desc={t.browseDesc} onClick={() => setPage('discover')}/><Quick icon="⇩" title={t.queue} desc={t.queueDesc} onClick={() => setPage('downloads')}/><Quick icon="▤" title={t.recent} desc={t.recentDesc} onClick={() => setPage('library')}/></div>
         <div className="notice"><div className="notice-icon">i</div><div><b>{t.status}</b><p>{t.statusDesc}</p></div><span className="tag">{t.unavailable}</span></div>
       </section>}
-      {page === 'discover' && <section className="content page-content"><div className="page-intro"><h2>{t.discoverTitle}</h2><p>{t.browseDesc}</p></div><div className="search wide"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.search}/><button>{t.searchBtn}</button></div><Empty icon="⌕" text={filtered ? t.noResults : t.sourceDesc} tag={t.unavailable}/></section>}
+      {page === 'discover' && <section className="content page-content"><div className="page-intro"><h2>{t.discoverTitle}</h2><p>{t.browseDesc}</p></div><div className="settings-card source-lookup"><div className="setting-row"><label>{prefs.language === 'km' ? 'Hongguo លេខសម្គាល់រឿង' : 'Hongguo series ID'}</label><input value={seriesId} onChange={e => setSeriesId(e.target.value)} placeholder="e.g. 123456789"/></div><div className="lookup-actions"><button disabled={lookupBusy || !seriesId.trim()} onClick={lookupEpisodes}>{lookupBusy ? (prefs.language === 'km' ? 'កំពុងស្វែងរក…' : 'Loading…') : (prefs.language === 'km' ? 'ផ្ទុកបញ្ជីភាគ' : 'Load public episodes')}</button><span>Public website metadata only · no protected media access</span></div></div>{lookupError && <div className="error-message">{lookupError}</div>}{episodeResult && <div className="episode-panel"><div className="episode-heading"><div><span className="eyebrow">HONGGUO · PUBLIC WEBSITE</span><h3>{episodeResult.title}</h3></div><span className="tag">{episodeResult.episodes.length} episodes</span></div><div className="episode-list">{episodeResult.episodes.map(ep => <div className="episode-row" key={ep.id}><span className="episode-number">{String(ep.number).padStart(2,'0')}</span><span>{ep.title}</span><small>ID: {ep.id}</small></div>)}</div></div>}{!episodeResult && !lookupError && <Empty icon="⌕" text={t.sourceDesc} tag={t.unavailable}/>}</section>}
       {page === 'downloads' && <section className="content page-content"><div className="page-intro"><h2>{t.downloadsTitle}</h2><p>{t.queueDesc}</p></div><Empty icon="⇩" text={t.queueEmpty} tag={t.unavailable}/></section>}
       {page === 'library' && <section className="content page-content"><div className="page-intro"><h2>{t.libraryTitle}</h2><p>{t.recentDesc}</p></div><Empty icon="▤" text={t.libraryEmpty} tag={t.unavailable}/></section>}
       {page === 'settings' && <section className="content page-content"><div className="page-intro"><h2>{t.settingsTitle}</h2><p>{t.save}</p></div><div className="settings-card"><Setting label={t.language}><select value={prefs.language} onChange={e => update('language', e.target.value)}><option value="en">English</option><option value="km">ខ្មែរ (Khmer)</option></select></Setting><Setting label={t.theme}><select value={prefs.theme} onChange={e => update('theme', e.target.value)}><option value="dark">{t.dark}</option><option value="light">{t.light}</option></select></Setting><Setting label={t.downloadPath}><input value={prefs.downloadPath} onChange={e => update('downloadPath', e.target.value)} placeholder={platform === 'win32' ? 'C:\\Users\\…\\Downloads' : '~/Downloads'}/></Setting><Setting label={t.concurrency}><select value={prefs.concurrency} onChange={e => update('concurrency', Number(e.target.value))}>{[1,2,3,4,5,6,8].map(n => <option key={n} value={n}>{n}</option>)}</select></Setting></div><div className="notice"><div className="notice-icon">i</div><div><b>{t.source}</b><p>{t.settingsNote}</p></div></div></section>}
