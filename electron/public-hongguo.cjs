@@ -6,11 +6,11 @@ const TIMEOUT_MS = 10000;
 function cleanString(value) {
   return String(value || '').replace(/\\u002F/g, '/').replace(/\\u0026/g, '&')
     .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/<[^>]*>/g, '').replace(/\\s+/g, ' ').trim();
+    .replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 }
 function validateSeriesId(value) {
   const id = String(value || '').trim();
-  if (!/^\\d{1,30}$/.test(id)) throw new Error('Enter a valid numeric Hongguo series ID.');
+  if (!/^\d{1,30}$/.test(id)) throw new Error('Enter a valid numeric Hongguo series ID.');
   return id;
 }
 async function fetchPage(url) {
@@ -50,9 +50,9 @@ async function fetchPage(url) {
 async function fetchEpisodeList(seriesId) {
   const id = validateSeriesId(seriesId);
   const html = await fetchPage(SITE + '/player/' + encodeURIComponent(id));
-  const match = html.match(/"vid_list"\\s*:\\s*\\[([^\\]]*)\\]/);
+  const match = html.match(/"vid_list"\s*:\s*\[([^\]]*)\]/);
   if (!match) throw new Error('No public episode list was found for this series.');
-  const ids = match[1].split(',').map(value => value.trim().replace(/^["']|["']$/g, '')).filter(value => /^\\d{1,30}$/.test(value));
+  const ids = match[1].split(',').map(value => value.trim().replace(/^["']|["']$/g, '')).filter(value => /^\d{1,30}$/.test(value));
   if (!ids.length || ids.length > 2000) throw new Error('The public episode list was empty or invalid.');
   const titleMatch = html.match(/"series_name"\\s*:\\s*"([^"]*)"/);
   const coverMatch = html.match(/"series_cover"\\s*:\\s*"([^"]*)"/);
