@@ -3,12 +3,17 @@
   "version": "0.0.1",
   "private": true,
   "description": "Honggua Drama Downloader — cross-platform drama discovery and download manager",
-  "author": { "name": "Ton Samith", "url": "https://tonsamith.com" },
+  "author": {
+    "name": "Ton Samith",
+    "url": "https://tonsamith.com"
+  },
   "license": "GPL-3.0-only",
   "main": "electron/main.cjs",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
     "build": "vite build",
     "start": "electron .",
     "dist": "npm run build && electron-builder",
@@ -16,21 +21,41 @@
     "dist:mac": "npm run build && electron-builder --mac",
     "test": "node --test"
   },
-  "dependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
     "electron": "^34.0.0",
     "electron-builder": "^26.0.12",
     "vite": "^6.1.0",
-    "wait-on": "^8.0.2"
+    "wait-on": "^8.0.2",
+    "cross-env": "^7.0.3"
   },
   "build": {
     "appId": "com.tonsamith.honggua",
     "productName": "Honggua Downloader",
-    "directories": { "output": "release" },
-    "files": ["dist/**", "electron/**", "package.json"],
-    "mac": { "target": ["dmg", "zip"] },
-    "win": { "target": ["nsis", "portable"] }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
   }
 }
