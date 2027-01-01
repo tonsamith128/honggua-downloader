@@ -47,21 +47,20 @@ async function fetchPage(url) {
   }
   return Buffer.concat(chunks).toString('utf8');
 }
+function parseEpisodePage(html, seriesId) {
+  const id = validateSeriesId(seriesId);
+  const match = String(html || '').match(/\"vid_list\"\s*:\s*\[([^\]]*)\]/);
+  if (!match) throw new Error('No public episode list was found for this series.');
+  const ids = match[1].split(',').map(value => value.trim().replace(/^[\"']|[\"']$/g, '')).filter(value => /^\d{1,30}$/.test(value));
+  if (!ids.length || ids.length > 2000) throw new Error('The public episode list was empty or invalid.');
+  const titleMatch = String(html || '').match(/\"series_name\"\s*:\s*\"([^\"]*)\"/);
+  const coverMatch = String(html || '').match(/\"series_cover\"\s*:\s*\"([^\"]*)\"/);
+  return { provider: 'hongguo-public-web', seriesId: id, title: cleanString(titleMatch?.[1]) || 'Hongguo series ' + id,
+    cover: cleanString(coverMatch?.[1]), episodes: ids.map((episodeId, index) => ({ id: episodeId, number: index + 1, title: 'Episode ' + (index + 1) })) };
+}
 async function fetchEpisodeList(seriesId) {
   const id = validateSeriesId(seriesId);
   const html = await fetchPage(SITE + '/player/' + encodeURIComponent(id));
-  const match = html.match(/"vid_list"\s*:\s*\[([^\]]*)\]/);
-  if (!match) throw new Error('No public episode list was found for this series.');
-  const ids = match[1].split(',').map(value => value.trim().replace(/^["']|["']$/g, '')).filter(value => /^\d{1,30}$/.test(value));
-  if (!ids.length || ids.length > 2000) throw new Error('The public episode list was empty or invalid.');
-  const titleMatch = html.match(/"series_name"\\s*:\\s*"([^"]*)"/);
-  const coverMatch = html.match(/"series_cover"\\s*:\\s*"([^"]*)"/);
-  return {
-    provider: 'hongguo-public-web',
-    seriesId: id,
-    title: cleanString(titleMatch?.[1]) || 'Hongguo series ' + id,
-    cover: cleanString(coverMatch?.[1]),
-    episodes: ids.map((episodeId, index) => ({ id: episodeId, number: index + 1, title: 'Episode ' + (index + 1) }))
-  };
+  return parseEpisodePage(html, id);
 }
-module.exports = { fetchEpisodeList, validateSeriesId };
+module.exports = { fetchEpisodeList, validateSeriesId, parseEpisodePage };
