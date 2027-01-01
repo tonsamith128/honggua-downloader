@@ -16,7 +16,7 @@ test('rejects blank and non-numeric identifiers', () => {
 });
 
 test('parses a public episode list and normalizes series metadata', () => {
-  const html = String.raw`{"series_name":"Example Drama","series_cover":"https:\\u002F\\u002Fcdn.example.com\\u002Fcover.jpg","vid_list":["101","102","103"]}`;
+  const html = JSON.stringify({ series_name: 'Example Drama', series_cover: 'https://cdn.example.com/cover.jpg', vid_list: ['101', '102', '103'] });
   const result = parseEpisodePage(html, '987654321');
   assert.equal(result.title, 'Example Drama');
   assert.equal(result.episodes.length, 3);
